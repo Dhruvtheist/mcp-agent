@@ -1,0 +1,8 @@
+# Official Model Context Protocol (MCP) Python SDK (v2.x uses MCPServer)
+mcp>=2.3.0,<3.0.0
+
+# Loads optional configuration values from a local .env file
+python-dotenv>=1.0.0,<2.0.0
+
+# Automated testing framework
+pytest>=9.0.0,<10.0.0
