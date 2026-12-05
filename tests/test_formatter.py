@@ -3,6 +3,7 @@
 import pytest
 
 from formatter import (
+    auto_format,
     format_h2,
     format_h3,
     format_paragraph,
@@ -103,3 +104,80 @@ class TestEmptyAndInvalidInput:
     def test_format_text_non_string_style(self) -> None:
         with pytest.raises(TypeError, match="style"):
             format_text("Hello", None)  # type: ignore[arg-type]
+
+
+class TestAutoFormat:
+    """Verify automatic per-line Markdown style selection."""
+
+    def test_auto_format_mixed_document(self) -> None:
+        raw = (
+            "Project Overview\n"
+            "This tool formats plain text into clean Markdown.\n"
+            "\n"
+            "Key Features:\n"
+            "- Fast formatting\n"
+            "- Clean output\n"
+            "\n"
+            '"Simplicity is the ultimate sophistication."'
+        )
+        expected = (
+            "## Project Overview\n"
+            "This tool formats plain text into clean Markdown.\n"
+            "\n"
+            "### Key Features:\n"
+            "- Fast formatting\n"
+            "- Clean output\n"
+            "\n"
+            '> "Simplicity is the ultimate sophistication."'
+        )
+        assert auto_format(raw) == expected
+        assert format_text(raw) == expected
+        assert format_text(raw, "AUTO") == expected
+
+    def test_auto_format_h2_then_h3_then_new_h2_section(self) -> None:
+        raw = (
+            "Introduction\n"
+            "Background\n"
+            "Here is some context.\n"
+            "\n"
+            "Conclusion\n"
+            "Thanks for reading."
+        )
+        expected = (
+            "## Introduction\n"
+            "### Background\n"
+            "Here is some context.\n"
+            "\n"
+            "## Conclusion\n"
+            "Thanks for reading."
+        )
+        assert auto_format(raw) == expected
+
+    def test_auto_format_preserves_existing_markdown_and_numbered_lists(self) -> None:
+        raw = (
+            "## Existing H2\n"
+            "### Existing H3\n"
+            "> Existing quote\n"
+            "1. First step\n"
+            "2. Second step"
+        )
+        assert auto_format(raw) == raw
+
+    def test_auto_format_quoted_attribution_and_wrapped_sentence(self) -> None:
+        raw = (
+            '"Watch water." - Bruce Lee\n'
+            "This short line wraps onto\n"
+            "the next line with a period."
+        )
+        expected = (
+            '> "Watch water." - Bruce Lee\n'
+            "This short line wraps onto\n"
+            "the next line with a period."
+        )
+        assert auto_format(raw) == expected
+
+    def test_auto_format_invalid_input(self) -> None:
+        with pytest.raises(ValueError, match="empty"):
+            auto_format("   \n  ")
+        with pytest.raises(TypeError, match="string"):
+            auto_format(123)  # type: ignore[arg-type]

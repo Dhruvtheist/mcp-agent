@@ -101,19 +101,33 @@ def format_quote(text: str) -> str:
 
 
 @mcp.tool(
+    name="auto_format",
+    title="Auto-Format Text",
+    description=(
+        "Automatically detect and apply the best Markdown style (H2, H3, "
+        "paragraph, or blockquote) to each line of text."
+    ),
+    annotations=READ_ONLY_ANNOTATIONS,
+)
+def auto_format(text: str) -> str:
+    """Automatically choose and apply Markdown formatting per line."""
+    return _run_formatter(formatter.auto_format, text)
+
+
+@mcp.tool(
     name="format_text",
     title="Format Text by Style",
     description=(
-        "Format text into Markdown by choosing a style: "
-        "'h2', 'h3', 'paragraph', or 'quote'."
+        "Format text into Markdown. Optionally choose a style: "
+        "'auto' (default, detects style per line), 'h2', 'h3', 'paragraph', or 'quote'."
     ),
     annotations=READ_ONLY_ANNOTATIONS,
 )
 def format_text(
     text: str,
-    style: Literal["h2", "h3", "paragraph", "quote"],
+    style: Literal["auto", "h2", "h3", "paragraph", "quote"] = "auto",
 ) -> str:
-    """Format text into Markdown using one of the four supported styles."""
+    """Format text into Markdown using a chosen style or automatic per-line detection."""
     return _run_formatter(formatter.format_text, text, style)
 
 

@@ -20,6 +20,7 @@ def test_tools_are_discovered_with_descriptions() -> None:
     tool_map = {tool.name: tool for tool in tools}
 
     expected_names = {
+        "auto_format",
         "format_h2",
         "format_h3",
         "format_paragraph",
@@ -39,6 +40,9 @@ def test_tools_are_discovered_with_descriptions() -> None:
         ("format_h3", {"text": "My Subheading"}, "### My Subheading"),
         ("format_paragraph", {"text": "This is my paragraph."}, "This is my paragraph."),
         ("format_quote", {"text": "This is my quotation."}, "> This is my quotation."),
+        ("auto_format", {"text": 'Title\nBody sentence.\n"A quote."'}, '## Title\nBody sentence.\n> "A quote."'),
+        ("format_text", {"text": 'Title\nBody sentence.'}, "## Title\nBody sentence."),
+        ("format_text", {"text": "My Heading", "style": "auto"}, "## My Heading"),
         ("format_text", {"text": "My Heading", "style": "h2"}, "## My Heading"),
         ("format_text", {"text": "My Subheading", "style": "h3"}, "### My Subheading"),
         ("format_text", {"text": "Body text.", "style": "paragraph"}, "Body text."),
